@@ -127,6 +127,6 @@ jobs:
           --default-library=${{ matrix.library }}
           -Dlibui_include=libui-ng
           -Dlibui_libdir=%CD%\libui-ng\builddir\meson-out
-          -Dwebview2_include=%CD%\packages\Microsoft.Web.WebView2\build\native\include
+          -Dwebview2_include=packages\Microsoft.Web.WebView2\build\native\include
           -Db_vscrt=mt
           && meson compile -C builddir
