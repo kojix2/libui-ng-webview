@@ -43,7 +43,7 @@ jobs:
           meson setup builddir \
             --buildtype=release \
             --default-library=${{ matrix.library }} \
-            -Dlibui_include="$PWD/libui-ng" \
+            -Dlibui_include=libui-ng \
             -Dlibui_libdir="$PWD/libui-ng/builddir/meson-out"
           meson compile -C builddir
 
@@ -82,7 +82,7 @@ jobs:
           meson setup builddir \
             --buildtype=release \
             --default-library=${{ matrix.library }} \
-            -Dlibui_include="$PWD/libui-ng" \
+            -Dlibui_include=libui-ng \
             -Dlibui_libdir="$PWD/libui-ng/builddir/meson-out"
           meson compile -C builddir
 
@@ -125,7 +125,7 @@ jobs:
           meson setup builddir
           --buildtype=release
           --default-library=${{ matrix.library }}
-          -Dlibui_include=%CD%\libui-ng
+          -Dlibui_include=libui-ng
           -Dlibui_libdir=%CD%\libui-ng\builddir\meson-out
           -Dwebview2_include=%CD%\packages\Microsoft.Web.WebView2\build\native\include
           -Db_vscrt=mt
