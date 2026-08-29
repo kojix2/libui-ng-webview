@@ -32,7 +32,7 @@ jobs:
 
       - name: Build libui-ng
         run: |
-          meson setup libui-ng/builddir \
+          meson setup libui-ng/builddir libui-ng \
             --buildtype=release \
             --default-library=${{ matrix.library }} \
             -Dtests=false -Dexamples=false
@@ -71,7 +71,7 @@ jobs:
 
       - name: Build libui-ng
         run: |
-          meson setup libui-ng/builddir \
+          meson setup libui-ng/builddir libui-ng \
             --buildtype=release \
             --default-library=${{ matrix.library }} \
             -Dtests=false -Dexamples=false
@@ -113,7 +113,7 @@ jobs:
       - name: Build libui-ng
         shell: cmd
         run: >-
-          meson setup libui-ng\builddir
+          meson setup libui-ng\builddir libui-ng
           --buildtype=release
           --default-library=${{ matrix.library }}
           -Dtests=false -Dexamples=false -Db_vscrt=mt
