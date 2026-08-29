@@ -1,0 +1,11 @@
+/build/
+/builddir/
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.lib
+*.exe
+*.pdb
+.DS_Store

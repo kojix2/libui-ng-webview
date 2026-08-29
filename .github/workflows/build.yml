@@ -1,0 +1,132 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  LIBUI_REPOSITORY: kojix2/libui-ng
+  LIBUI_REF: pre-build
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        library: [static, shared]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ env.LIBUI_REPOSITORY }}
+          ref: ${{ env.LIBUI_REF }}
+          path: libui-ng
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev xvfb dbus-x11
+          python3 -m pip install meson ninja
+
+      - name: Build libui-ng
+        run: |
+          meson setup libui-ng/builddir \
+            --buildtype=release \
+            --default-library=${{ matrix.library }} \
+            -Dtests=false -Dexamples=false
+          meson compile -C libui-ng/builddir
+
+      - name: Build libui-ng-webview
+        run: |
+          meson setup builddir \
+            --buildtype=release \
+            --default-library=${{ matrix.library }} \
+            -Dlibui_include="$PWD/libui-ng" \
+            -Dlibui_libdir="$PWD/libui-ng/builddir/meson-out"
+          meson compile -C builddir
+
+      - name: Test
+        env:
+          LD_LIBRARY_PATH: ${{ github.workspace }}/libui-ng/builddir/meson-out:${{ github.workspace }}/builddir
+        run: xvfb-run -a dbus-run-session -- meson test -C builddir --print-errorlogs
+
+  macos:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        library: [static, shared]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ env.LIBUI_REPOSITORY }}
+          ref: ${{ env.LIBUI_REF }}
+          path: libui-ng
+
+      - name: Install Meson
+        run: brew install meson ninja
+
+      - name: Build libui-ng
+        run: |
+          meson setup libui-ng/builddir \
+            --buildtype=release \
+            --default-library=${{ matrix.library }} \
+            -Dtests=false -Dexamples=false
+          meson compile -C libui-ng/builddir
+
+      - name: Build and link libui-ng-webview
+        run: |
+          meson setup builddir \
+            --buildtype=release \
+            --default-library=${{ matrix.library }} \
+            -Dlibui_include="$PWD/libui-ng" \
+            -Dlibui_libdir="$PWD/libui-ng/builddir/meson-out"
+          meson compile -C builddir
+
+  windows:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        library: [static, shared]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ env.LIBUI_REPOSITORY }}
+          ref: ${{ env.LIBUI_REF }}
+          path: libui-ng
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1.13.0
+        with:
+          arch: x64
+
+      - name: Install build tools
+        run: |
+          python -m pip install meson ninja
+          nuget install Microsoft.Web.WebView2 -Version 1.0.2903.40 -OutputDirectory packages -ExcludeVersion
+
+      - name: Build libui-ng
+        shell: cmd
+        run: >-
+          meson setup libui-ng\builddir
+          --buildtype=release
+          --default-library=${{ matrix.library }}
+          -Dtests=false -Dexamples=false -Db_vscrt=mt
+          && meson compile -C libui-ng\builddir
+
+      - name: Build and link libui-ng-webview
+        shell: cmd
+        run: >-
+          meson setup builddir
+          --buildtype=release
+          --default-library=${{ matrix.library }}
+          -Dlibui_include=%CD%\libui-ng
+          -Dlibui_libdir=%CD%\libui-ng\builddir\meson-out
+          -Dwebview2_include=%CD%\packages\Microsoft.Web.WebView2\build\native\include
+          -Db_vscrt=mt
+          && meson compile -C builddir

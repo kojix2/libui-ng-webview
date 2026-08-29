@@ -1,0 +1,5 @@
+option('libui_include', type: 'string', value: '', description: 'Path containing ui.h and platform ui_*.h headers')
+option('libui_libdir', type: 'string', value: '', description: 'Directory containing libui')
+option('webview2_include', type: 'string', value: '', description: 'Path containing WebView2.h on Windows')
+option('examples', type: 'boolean', value: true, description: 'Build examples')
+option('tests', type: 'boolean', value: true, description: 'Build tests')
