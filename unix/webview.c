@@ -22,6 +22,13 @@ uiWebView *uiNewWebView(int debug)
     uiUnixNewControl(uiWebView, w);
     w->widget = webkit_web_view_new();
 
+    /* WebKitWebView has no useful natural width.  libui-ng's window child
+     * holder therefore collapses it unless the widget explicitly expands. */
+    gtk_widget_set_hexpand(w->widget, TRUE);
+    gtk_widget_set_halign(w->widget, GTK_ALIGN_FILL);
+    gtk_widget_set_vexpand(w->widget, TRUE);
+    gtk_widget_set_valign(w->widget, GTK_ALIGN_FILL);
+
     settings = webkit_web_view_get_settings(WEBKIT_WEB_VIEW(w->widget));
     if (debug)
         webkit_settings_set_enable_developer_extras(settings, TRUE);
