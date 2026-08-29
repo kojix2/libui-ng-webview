@@ -67,6 +67,11 @@ if get_option('examples')
     include_directories: inc,
     dependencies: platform_deps,
     link_with: webview_lib)
+
+  executable('ui-webview-browser', 'examples/browser.c',
+    include_directories: inc,
+    dependencies: platform_deps,
+    link_with: webview_lib)
 endif
 
 if get_option('tests')
